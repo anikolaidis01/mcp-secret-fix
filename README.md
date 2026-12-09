@@ -53,7 +53,7 @@ npx -y github:anikolaidis01/mcp-secret-fix fix        # show what fix would chan
 npx -y github:anikolaidis01/mcp-secret-fix fix --write
 ```
 
-`npx` from GitHub installs on every cold run, which takes several seconds. If you use it often,
+`npx` from GitHub installs on every cold run, which takes around 15 seconds. If you use it often,
 install it once: `npm i -g github:anikolaidis01/mcp-secret-fix`, then run `mcp-secret-fix`.
 
 Requires Node.js 20 or later and, for the git checks, `git` on the `PATH`.

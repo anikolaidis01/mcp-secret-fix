@@ -81,6 +81,14 @@ test('scan --format json and github', () => {
   assert.equal(g.code, 1);
   assert.match(g.stdout, /^::error file=\.cursor\/mcp\.json,line=7,col=\d+,title=Plaintext secret in MCP config::GitHub personal access token in env\.GITHUB_PERSONAL_ACCESS_TOKEN of MCP server "github"/m);
   for (const r of [j, g]) assert.ok(!r.out.includes(gh) && !r.out.includes(p));
+  assert.match(g.stdout, /rotate it: it is in git history/);
+
+  const dir2 = makeRepo({ '.cursor/mcp.json': text, '.gitignore': '.cursor/\n' });
+  const w = run(['--format', 'github'], { cwd: dir2 });
+  assert.equal(w.code, 0);
+  assert.match(w.stdout, /^::warning .*before it is committed\.$/m);
+  assert.doesNotMatch(w.stdout, /git history/);
+  assert.match(run(['--format', 'github', '--strict'], { cwd: dir2 }).stdout, /^::error /m);
 });
 
 test('scan --user reads home-folder configs and never writes them', () => {

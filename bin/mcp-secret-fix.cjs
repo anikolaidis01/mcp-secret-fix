@@ -95,8 +95,11 @@ if (command === 'scan') {
     process.stdout.write(JSON.stringify({ files: results }, null, 2) + '\n');
   } else if (format === 'github') {
     for (const { f, r } of all) {
-      const level = r.status === 'tracked' || r.status === 'unignored' ? 'error' : 'warning';
-      const msg = `${f.description} in ${f.path.join('.')} of MCP server "${f.server}" (${f.redacted}). Move it to an environment variable and rotate it: it is in git history.`;
+      const level = strict || r.status === 'tracked' || r.status === 'unignored' ? 'error' : 'warning';
+      const advice = r.status === 'tracked'
+        ? 'Move it to an environment variable and rotate it: it is in git history.'
+        : 'Move it to an environment variable before it is committed.';
+      const msg = `${f.description} in ${f.path.join('.')} of MCP server "${f.server}" (${f.redacted}). ${advice}`;
       process.stdout.write(`::${level} file=${escProp(show(f.file))},line=${f.line},col=${f.column},title=${escProp('Plaintext secret in MCP config')}::${escData(msg)}\n`);
     }
     process.stdout.write(`mcp-secret-fix: ${all.length} secret(s) in ${results.length} MCP config file(s)\n`);
