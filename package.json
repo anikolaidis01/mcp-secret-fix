@@ -1,6 +1,6 @@
 {
   "name": "mcp-secret-fix",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find API keys pasted into MCP config files (Cursor, VS Code, Claude Code, Gemini CLI and more) and rewrite them to each client's own env-var or prompt syntax.",
   "license": "MIT",
   "author": "anikolaidis01",

@@ -190,7 +190,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: anikolaidis01/mcp-secret-fix@v0.1.0
+      - uses: anikolaidis01/mcp-secret-fix@v0.1.1
         # with:
         #   path: .          # folder or file to scan
         #   strict: "false"  # "true" also fails on git-ignored files
