@@ -115,9 +115,15 @@ committed, rotate the key.
 | Claude Desktop | `claude_desktop_config.json` | scan only | |
 
 `fix` only writes a reference where the client's documentation describes one, in the fields
-it describes it for. Where a client documents no reference syntax, or documents it only for other
-fields, the finding is listed under "Not changed (edit by hand)". Writing an unsupported
-reference would break the server, which is worse than leaving the key where it is.
+it describes it for, because writing a reference the client doesn't support would break the server.
+Every other finding is listed under "Not changed (edit by hand)", with the reason.
+There are two kinds:
+- **Clients whose docs describe no reference syntax:** Claude Desktop, Cline and Zed.
+- **Clients that have one but aren't covered by `fix` yet:**
+  - Windsurf / Devin, which uses `${env:NAME}`;
+  - Roo Code, which documents it only for `args`;
+  - Continue, which uses `${{ secrets.NAME }}`;
+  - Codex (see below).
 Sources (checked December 2026):
 [VS Code](https://code.visualstudio.com/docs/copilot/reference/mcp-configuration),
 [Cursor](https://cursor.com/docs/context/mcp),
@@ -167,7 +173,8 @@ depth, so `~/.claude.json` project entries are covered). The rest of a settings 
   - keys without a prefix, recognised by where they sit in a server entry;
   - user-level configs that never reach git;
   - the per-client rewrite.
-- **Rewrite user-level files.** `--user` only reports. Those files are written by the apps themselves
+- **Rewrite user-level files.** Files in your home and app-data folders are only reported, even
+  when you name them on the command line. The apps write those files themselves
   (`~/.claude.json` changes constantly), so editing them from outside is risky.
 - **Rewrite TOML or YAML.** Codex and Continue files are scanned but not changed.
 

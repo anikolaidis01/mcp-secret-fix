@@ -124,14 +124,17 @@ if (command === 'scan') {
 // fix
 const project = all.filter(({ r }) => r.scope === 'project').map(({ f }) => f);
 if (project.length === 0) {
-  process.stdout.write('No secrets found in project MCP config files. Nothing to fix.\n');
-  process.exit(0);
+  const userCount = all.length;
+  process.stdout.write(userCount
+    ? `${userCount} secret(s) are in user-level config files, which fix does not rewrite (the apps write those files themselves). Move them by hand; "mcp-secret-fix scan" lists them.\n`
+    : 'No secrets found in project MCP config files. Nothing to fix.\n');
+  process.exit(userCount ? 1 : 0);
 }
 const plan = planFix(project, { envFile });
 for (const e of plan.errors) process.stderr.write(`mcp-secret-fix: ${e}\n`);
 if (plan.errors.length) process.exit(1);
 
-process.stdout.write(write ? 'Changes:\n' : 'Planned changes (nothing is written without --write):\n');
+if (plan.changes.length) process.stdout.write(write ? 'Changes:\n' : 'Planned changes (nothing is written without --write):\n');
 for (const c of plan.changes) {
   const f = c.finding;
   process.stdout.write(`  ${show(f.file)}:${f.line}  ${f.server}  ${f.path.join('.')}  ${f.redacted}  ->  ${c.replacement}\n`);
@@ -143,9 +146,10 @@ if (plan.skipped.length) {
   process.stdout.write('Not changed (edit by hand):\n');
   for (const s of plan.skipped) process.stdout.write(`  ${show(s.finding.file)}:${s.finding.line}  ${s.finding.server}  ${s.finding.path.join('.')}: ${s.reason}\n`);
 }
+if (plan.changes.length === 0) process.exit(1);
 if (!write) {
   process.stdout.write('\nRun again with --write to apply.\n');
-  process.exit(plan.changes.length ? 1 : 0);
+  process.exit(1);
 }
 try {
   applyFix(plan);

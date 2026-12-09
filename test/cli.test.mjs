@@ -98,6 +98,25 @@ test('scan --user reads home-folder configs and never writes them', () => {
   const f = run(['fix', '--write'], { cwd, home });
   assert.match(f.stdout, /Nothing to fix/);
   assert.equal(fs.readFileSync(file, 'utf8'), text);
+
+  // Named on the command line, or found by scanning the home folder itself: still never rewritten.
+  for (const [args, cwdHere] of [[['fix', '--write', file], cwd], [['fix', '--write'], home]]) {
+    const g = run(args, { cwd: cwdHere, home });
+    assert.equal(g.code, 1, g.out);
+    assert.match(g.stdout, /user-level config files, which fix does not rewrite/);
+    assert.ok(!g.out.includes(gh));
+    assert.equal(fs.readFileSync(file, 'utf8'), text);
+  }
+});
+
+test('fix never splits a key that is longer than its pattern', () => {
+  const long = fake.github() + 'Zz9';
+  const text = json({ mcpServers: { g: { command: 'npx', env: { GITHUB_TOKEN: long } } } });
+  const dir = makeRepo({ '.cursor/mcp.json': text, '.gitignore': '.env\n' });
+  const r = run(['fix', '--write'], { cwd: dir });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(JSON.parse(read(dir, '.cursor/mcp.json')).mcpServers.g.env.GITHUB_TOKEN, '${env:GITHUB_TOKEN}');
+  assert.equal(read(dir, '.env'), `GITHUB_TOKEN=${long}\n`);
 });
 
 test('fix without --write changes nothing', () => {
@@ -192,8 +211,9 @@ test('fix: clients with no reference syntax are never rewritten', () => {
   const dir = makeRepo({ 'claude_desktop_config.json': text, '.roo/mcp.json': text });
   const r = run(['fix', '--write'], { cwd: dir });
   assert.equal(r.code, 1);
-  assert.match(r.stdout, /Claude Desktop has no documented way/);
-  assert.match(r.stdout, /Roo Code has no documented way/);
+  assert.match(r.stdout, /Claude Desktop's docs describe no way/);
+  assert.match(r.stdout, /Roo Code documents \$\{env:NAME\} only in args/);
+  assert.doesNotMatch(r.stdout, /Changes:|Done\./, 'nothing was changed, so it must not say so');
   assert.equal(read(dir, 'claude_desktop_config.json'), text);
   assert.equal(fs.existsSync(path.join(dir, '.env')), false, 'nothing to save');
 });
