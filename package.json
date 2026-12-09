@@ -1,0 +1,50 @@
+{
+  "name": "mcp-secret-fix",
+  "version": "0.1.0",
+  "description": "Find API keys pasted into MCP config files (Cursor, VS Code, Claude Code, Gemini CLI and more) and rewrite them to each client's own env-var or prompt syntax.",
+  "license": "MIT",
+  "author": "anikolaidis01",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anikolaidis01/mcp-secret-fix.git"
+  },
+  "homepage": "https://github.com/anikolaidis01/mcp-secret-fix#readme",
+  "bugs": "https://github.com/anikolaidis01/mcp-secret-fix/issues",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "secrets",
+    "secret-scanning",
+    "api-keys",
+    "cursor",
+    "vscode",
+    "claude-code",
+    "gemini-cli",
+    "security"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mcp-secret-fix": "./bin/mcp-secret-fix.cjs"
+  },
+  "main": "./lib/index.cjs",
+  "files": [
+    "lib",
+    "bin",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test --test-timeout=60000 \"test/*.test.mjs\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "^7.0.2"
+  }
+}

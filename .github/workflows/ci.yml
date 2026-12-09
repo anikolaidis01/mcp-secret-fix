@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS runs in macos.yml (weekly and on demand): its runners are often unavailable,
+        # and a job that never starts would turn this badge red.
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+        timeout-minutes: 6
+
+  node20:
+    name: smoke (ubuntu, node 20)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: The CLI runs and finds nothing in this repo
+        run: node bin/mcp-secret-fix.cjs --strict
+
+  action:
+    name: action (uses ./)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Clean repo passes
+        uses: ./
+      - name: Make a config with a fake key
+        run: |
+          mkdir -p "$RUNNER_TEMP/bad/.cursor"
+          key="$(node -e "const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let s='gh'+'p_';for(let i=0;i<36;i++)s+=a[Math.floor(Math.random()*62)];console.log(s)")"
+          printf '{"mcpServers":{"github":{"env":{"GITHUB_TOKEN":"%s"}}}}' "$key" > "$RUNNER_TEMP/bad/.cursor/mcp.json"
+      - name: A config with a key fails
+        id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          path: ${{ runner.temp }}/bad
+          strict: "true"
+      - name: Check that it failed
+        if: steps.bad.outcome != 'failure'
+        run: exit 1

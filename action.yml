@@ -1,0 +1,32 @@
+name: "MCP secret fix"
+description: "Fail the build when an MCP config file (Cursor, VS Code, Claude Code, Gemini CLI and more) contains a plaintext API key."
+author: "anikolaidis01"
+branding:
+  icon: "lock"
+  color: "red"
+
+inputs:
+  path:
+    description: "Folder or file to scan."
+    required: false
+    default: "."
+  strict:
+    description: "Also fail on findings in git-ignored files."
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install
+      shell: bash
+      run: npm ci --omit=dev --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH" > /dev/null
+    - name: Scan MCP config files
+      shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        SCAN_STRICT: ${{ inputs.strict }}
+      run: |
+        args=(scan "$SCAN_PATH" --format github)
+        if [ "$SCAN_STRICT" = "true" ]; then args+=(--strict); fi
+        node "$GITHUB_ACTION_PATH/bin/mcp-secret-fix.cjs" "${args[@]}"
